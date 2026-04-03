@@ -68,7 +68,6 @@ import android.webkit.MimeTypeMap;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.internal.util.ArrayUtils;
-import com.android.providers.downloads.flags.Flags;
 
 import java.io.File;
 import java.io.IOException;
@@ -189,7 +188,6 @@ public class Helpers {
             // 2. It does not require the device to be idle
             // as JobScheduler forbids setting these on user-initiated jobs.
             if (latency == 0 && !requiresDeviceIdle
-                    && Flags.setVisibleDownloadsAsUidt()
                     && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
                     && canCallerRunUserInitiatedJobs(context, info)) {
                 builder.setUserInitiated(true);
