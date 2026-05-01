@@ -24,11 +24,8 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.net.http.X509TrustManagerExtensions;
 import android.os.Bundle;
 import android.security.net.config.ApplicationConfig;
-
-import com.android.org.conscrypt.ConscryptNetworkSecurityPolicy;
 
 import libcore.net.NetworkSecurityPolicy;
 
@@ -36,7 +33,6 @@ import java.security.GeneralSecurityException;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 class RealSystemFacade implements SystemFacade {
     private Context mContext;
@@ -98,20 +94,11 @@ class RealSystemFacade implements SystemFacade {
             // Unknown package -- fallback to the default SSLContext
             return SSLContext.getDefault();
         }
-
-        X509TrustManager trustManager = appConfig.getTrustManager();
-        if (android.security.Flags.dynamicNetworkSecurityPolicy()) {
-            new X509TrustManagerExtensions(trustManager)
-                    .setNetworkSecurityPolicy(
-                            new ConscryptNetworkSecurityPolicy(
-                                    appConfig.createNetworkSecurityPolicy()));
-        } else if (com.android.org.conscrypt.net.flags.Flags
-                .certificateTransparencyDefaultEnabled()) {
+        if (com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled()) {
             NetworkSecurityPolicy.setInstance(appConfig.createNetworkSecurityPolicy());
         }
-
         SSLContext ctx = SSLContext.getInstance("TLS");
-        ctx.init(null, new TrustManager[]{trustManager}, null);
+        ctx.init(null, new TrustManager[]{appConfig.getTrustManager()}, null);
         return ctx;
     }
 
