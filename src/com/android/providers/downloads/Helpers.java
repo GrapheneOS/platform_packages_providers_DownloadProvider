@@ -177,20 +177,27 @@ public class Helpers {
                 new ComponentName(context, DownloadJobService.class));
 
         // When this download will show a notification, run with a higher
-        // bias, since it's effectively a foreground service
+        // bias, since it's effectively a foreground service.
+        final long latency = info.getMinimumLatency();
         if (info.isVisible()) {
-            if (Flags.setVisibleDownloadsAsUidt()
+            final boolean requiresDeviceIdle = (info.mFlags & FLAG_REQUIRES_DEVICE_IDLE) != 0;
+            // Only promote to UIDT if:
+            // 1. There is no minimum latency constraint (latency == 0)
+            // 2. It does not require the device to be idle
+            // as JobScheduler forbids setting these on user-initiated jobs.
+            if (latency == 0 && !requiresDeviceIdle
+                    && Flags.setVisibleDownloadsAsUidt()
                     && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
                     && canCallerRunUserInitiatedJobs(context, info)) {
                 builder.setUserInitiated(true);
             } else {
+                // Fallback for visible downloads with constraints that are incompatible with UIDT
                 builder.setBias(JobInfo.BIAS_FOREGROUND_SERVICE);
                 builder.setFlags(JobInfo.FLAG_WILL_BE_FOREGROUND);
             }
         }
 
         // We might have a backoff constraint due to errors
-        final long latency = info.getMinimumLatency();
         if (latency > 0) {
             builder.setMinimumLatency(latency);
         }
