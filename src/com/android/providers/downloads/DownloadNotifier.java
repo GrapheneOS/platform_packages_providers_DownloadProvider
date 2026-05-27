@@ -451,7 +451,7 @@ public class DownloadNotifier {
                 if (Flags.ensureUijNotification()) {
                     mNotifManager.cancel(tag.hashCode());
                 } else {
-                    mNotifManager.cancel(tag.hashCode());
+                    mNotifManager.cancel(tag, 0);
                 }
 
                 mActiveNotifs.removeAt(i);
