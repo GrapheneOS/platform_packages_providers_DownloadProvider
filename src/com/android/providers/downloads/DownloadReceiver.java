@@ -125,8 +125,12 @@ public class DownloadReceiver extends BroadcastReceiver {
             final DownloadInfo.Reader reader = new DownloadInfo.Reader(resolver, cursor);
             final DownloadInfo info = new DownloadInfo(context);
             while (cursor.moveToNext()) {
-                reader.updateFromDatabase(info);
-                Helpers.scheduleJob(context, info);
+                try {
+                    reader.updateFromDatabase(info);
+                    Helpers.scheduleJob(context, info);
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to schedule job for download " + info.mId, e);
+                }
             }
         }
 

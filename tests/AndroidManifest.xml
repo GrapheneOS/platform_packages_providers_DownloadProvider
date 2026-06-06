@@ -21,7 +21,9 @@
 
     <uses-permission android:name="android.permission.ACCESS_DOWNLOAD_MANAGER_ADVANCED" />
 
-    <application android:usesCleartextTraffic="true" android:testOnly="true">
+    <application android:testOnly="true"
+                 android:usesCleartextTraffic="true"
+                 android:networkSecurityConfig="@xml/network_security_config">
         <uses-library android:name="android.test.runner" />
     </application>
 
