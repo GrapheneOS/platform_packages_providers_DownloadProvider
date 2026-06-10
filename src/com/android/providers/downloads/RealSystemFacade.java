@@ -105,8 +105,7 @@ class RealSystemFacade implements SystemFacade {
                     .setNetworkSecurityPolicy(
                             new ConscryptNetworkSecurityPolicy(
                                     appConfig.createNetworkSecurityPolicy()));
-        } else if (com.android.org.conscrypt.net.flags.Flags
-                .certificateTransparencyDefaultEnabled()) {
+        } else {
             NetworkSecurityPolicy.setInstance(appConfig.createNetworkSecurityPolicy());
         }
 
