@@ -416,13 +416,9 @@ public class DownloadThread extends Thread {
             throw new StopRequestException(STATUS_BAD_REQUEST, e);
         }
 
-        if (com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled()) {
-            // The static lock is necessary to prevent multiple apps downloading in parallel from
-            // setting conflicting defaults NetworkSecurityPolicy.
-            synchronized (sLock) {
-                executeDownload(url, resuming);
-            }
-        } else {
+        // The static lock is necessary to prevent multiple apps downloading in parallel from
+        // setting conflicting defaults NetworkSecurityPolicy.
+        synchronized (sLock) {
             executeDownload(url, resuming);
         }
     }
