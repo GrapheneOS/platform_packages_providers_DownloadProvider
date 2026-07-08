@@ -71,6 +71,7 @@ import java.io.File;
 import java.io.IOException;
 import java.text.Normalizer;
 import java.lang.System;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
