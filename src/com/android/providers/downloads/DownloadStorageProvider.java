@@ -58,6 +58,7 @@ import android.util.Pair;
 
 import com.android.internal.annotations.GuardedBy;
 import com.android.internal.content.FileSystemProvider;
+import com.android.internal.util.Preconditions;
 
 import libcore.io.IoUtils;
 
@@ -458,8 +459,15 @@ public class DownloadStorageProvider extends FileSystemProvider {
         final long token = Binder.clearCallingIdentity();
         Cursor cursor = null;
         try {
-            cursor = mDm.query(new DownloadManager.Query().setOnlyIncludeVisibleInDownloadsUi(true)
-                    .setFilterByString(DocumentsContract.getSearchDocumentsQuery(queryArgs)));
+            Preconditions.checkNotNull(queryArgs, "queryArgs can not be null");
+            cursor =
+                    mDm.query(
+                            new DownloadManager.Query()
+                                    .setOnlyIncludeVisibleInDownloadsUi(true)
+                                    .setFilterByString(
+                                            queryArgs.getString(
+                                                    DocumentsContract.QUERY_ARG_DISPLAY_NAME,
+                                                    /* defaultValue= */ "")));
             final Set<String> filePaths = new HashSet<>();
             while (cursor.moveToNext()) {
                 includeDownloadFromCursor(result, cursor, filePaths, queryArgs);
@@ -474,7 +482,7 @@ public class DownloadStorageProvider extends FileSystemProvider {
             Binder.restoreCallingIdentity(token);
         }
 
-        final String[] handledQueryArgs = DocumentsContract.getHandledQueryArguments(queryArgs);
+        final String[] handledQueryArgs = getHandledQueryArguments(queryArgs);
         if (handledQueryArgs.length > 0) {
             final Bundle extras = new Bundle();
             extras.putStringArray(ContentResolver.EXTRA_HONORED_ARGS, handledQueryArgs);
@@ -833,8 +841,7 @@ public class DownloadStorageProvider extends FileSystemProvider {
         final long lastModified = cursor.getLong(
                 cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LAST_MODIFIED_TIMESTAMP));
 
-        if (!DocumentsContract.matchSearchQueryArguments(queryArgs, displayName, mimeType,
-                lastModified, size)) {
+        if (!matchSearchQueryArguments(queryArgs, displayName, mimeType, lastModified, size)) {
             return;
         }
 
