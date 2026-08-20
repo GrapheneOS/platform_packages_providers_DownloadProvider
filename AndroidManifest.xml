@@ -64,6 +64,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- TODO(b/542608092): remove this permission once tests have appop loopback permission -->
+    <uses-permission android:name="android.permission.USE_LOOPBACK_INTERFACE" />
 
     <application android:process="android.process.media"
                  android:label="@string/app_label"
